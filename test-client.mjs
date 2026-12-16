@@ -62,6 +62,7 @@ const checks = [
   ['sorts bots by latest chat activity', /orderedBots[\s\S]*right\.at - left\.at/],
   ['falls back to the session summary running flag', /Boolean\(row && row\.running === true\)/],
   ['shows an animated running indicator for active chats', /dt-chat-spinner[\s\S]*dt-chat-spin 1\.2s linear infinite/],
+  ['draws the running indicator as an SVG circle', /viewBox: '0 0 12 12'[\s\S]*dt-chat-spinner-track[\s\S]*dt-chat-spinner-arc/],
   ['shows a bot group header', /dt-bot-head/],
   ['has a bot header with avatar and description', /dt-chat-preview-text/],
   ['offers a new chat action on the bot header', /dt-chat-new/],
