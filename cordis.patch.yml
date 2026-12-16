@@ -1,0 +1,12 @@
+# 人才市场 Host 插件。
+#
+# 每个 bot 不再手写成 preset 行：插件启动时读取数据目录下的 bots/*.json，
+# 把它们和内置招聘官/培训师一起动态注册成同名 agent preset。
+#
+# 数据目录默认 ~/.dsh/dsh-bots（或 $DSH_HOME/dsh-bots）；
+# 需要搬家时配置 dataDir，必须是绝对路径。
+- insert:
+    - id: dsh-bots
+      name: dsh-bots
+      config:
+        # dataDir: /Users/you/.dsh/dsh-bots

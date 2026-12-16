@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Talent market">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6bff"/>
+      <stop offset="1" stop-color="#6b4bff"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="35" y="43" width="58" height="47" rx="14"/>
+    <path d="M64 43V30"/>
+    <path d="M35 66h58"/>
+  </g>
+  <circle cx="64" cy="30" r="6" fill="#ffffff"/>
+  <circle cx="50" cy="78" r="5" fill="#ffffff"/>
+  <circle cx="78" cy="78" r="5" fill="#ffffff"/>
+  <circle cx="28" cy="92" r="10" fill="#ffffff" fill-opacity="0.9"/>
+  <circle cx="100" cy="92" r="10" fill="#ffffff" fill-opacity="0.9"/>
+  <path d="M42 101c2-7 10-10 17-7l5 2 5-2c7-3 15 0 17 7v6H42z" fill="#ffffff" fill-opacity="0.9"/>
+</svg>

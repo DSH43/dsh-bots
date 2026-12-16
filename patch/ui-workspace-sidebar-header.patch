@@ -1,0 +1,91 @@
+diff --git a/packages/client/ui-workspace/src/client/contract/slots.ts b/packages/client/ui-workspace/src/client/contract/slots.ts
+index e71545191a..cfa4acfd18 100644
+--- a/packages/client/ui-workspace/src/client/contract/slots.ts
++++ b/packages/client/ui-workspace/src/client/contract/slots.ts
+@@ -132,3 +132,17 @@
++/** Owner share of the section-header controls: the shell's current fold state. */
++export interface WorkspaceHeaderActionOwnerProps {
++  /** True while the sidebar renders the wide section header. */
++  readonly wide: boolean
++}
++
++/** Owner share of the section label: the fold state and the text the owner would render itself. */
++export interface WorkspaceHeaderLabelOwnerProps {
++  /** True while the sidebar renders the wide section header. */
++  readonly wide: boolean
++  /** The owner's default label for the active grouping ("Workspaces" or "Sessions"). */
++  readonly text: string
++}
++
+ /** Owner share of the trailing icon list; rendering does not bind the Session. */
+ export interface SessionRowTrailingOwnerProps {
+   /** Session this row shows. */
+@@ -155,6 +169,21 @@
+     'conversation.hero.workspace.directoryFlow': { kind: 'single'; scope: 'root'; owner: DirectoryFlowOwnerProps }
+     /** Directory-flow hole under the sidebar browsing region (declared by the WorkspaceBrowser entry). */
+     'sidebar.workspaces.directoryFlow': { kind: 'single'; scope: 'root'; owner: DirectoryFlowOwnerProps }
++    /**
++     * Extra controls in the browsing region's section header, rendered after
++     * the section label and before the search/actions cluster, in ascending
++     * `order`. Occupants contribute one compact control (a view switcher, a
++     * filter chip); the header owns row spacing and the section's overflow
++     * clipping, so an open popover must position itself outside the header.
++     */
++    'sidebar.workspaces.header.action': { kind: 'list'; scope: 'root'; owner: WorkspaceHeaderActionOwnerProps }
++    /**
++     * The browsing region's section label. A `single` seat: occupying it
++     * replaces the label wholesale (a view switcher that opens a menu), while
++     * an empty seat keeps the owner's plain text. The occupant receives the
++     * text the owner would have shown, so it can render that same copy.
++     */
++    'sidebar.workspaces.header.label': { kind: 'single'; scope: 'root'; owner: WorkspaceHeaderLabelOwnerProps }
+     /**
+      * Directory-flow hole under every `workspace.picker` Factory occurrence
+      * (declared by the Factory definition). A directory-picker package
+@@ -527,6 +556,8 @@ export type WorkspaceBrowserProps =
+   & PropsRenderFactories
+   & PropsRenderSlots<
+     | 'sidebar.workspaces.directoryFlow'
++    | 'sidebar.workspaces.header.action'
++    | 'sidebar.workspaces.header.label'
+     | 'sidebar.workspaces.session.row.action'
+     | 'sidebar.session.row.trailing'
+     | 'sidebar.session.row.leading'
+diff --git a/packages/client/ui-workspace/src/client/index.ts b/packages/client/ui-workspace/src/client/index.ts
+index 3405214331..8cde3e1506 100644
+--- a/packages/client/ui-workspace/src/client/index.ts
++++ b/packages/client/ui-workspace/src/client/index.ts
+@@ -368,6 +368,8 @@ export function apply(ctx: Context): void {
+       name: 'sidebar.workspaces',
+       children: {
+         'sidebar.workspaces.directoryFlow': { kind: 'single', scope: 'root' },
++        'sidebar.workspaces.header.action': { kind: 'list', scope: 'root' },
++        'sidebar.workspaces.header.label': { kind: 'single', scope: 'root' },
+         'sidebar.workspaces.session.row.action': { kind: 'list', scope: 'root' },
+         'sidebar.session.row.leading': { kind: 'list', scope: 'root', inline: true },
+         'sidebar.session.row.trailing': { kind: 'list', scope: 'root', inline: true },
+diff --git a/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx b/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx
+index f7c7f1ff04..83a722cbd2 100644
+--- a/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx
++++ b/packages/client/ui-workspace/src/client/rows/WorkspaceBrowser.tsx
+@@ -1218,11 +1218,15 @@ export function WorkspaceBrowser({
+   return (
+     <div className={clsx(css.root, !wide && css.rail)}>
+       <div className={clsx(css.sectionHeader, wide && searchSpacingMotionEnabled && css.searchSpacingMotion)} data-sidebar-workspace-header="">
+-        {wide && (
+-          <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
+-            {groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')}
+-          </span>
+-        )}
++        {wide && (() => {
++          const sectionLabel = groupBy === 'flat' ? t('section.sessions') : t('section.workspaces')
++          return (
++            <span className={clsx(css.sectionLabel, css.wide, searchExpanded && css.sectionLabelHidden)}>
++              {renderSlot('sidebar.workspaces.header.label', { wide, text: sectionLabel }, { fallback: sectionLabel })}
++            </span>
++          )
++        })()}
++        {renderSlot('sidebar.workspaces.header.action', { wide })}
+         {wide && (
+           <div className={clsx(css.searchSlot, searchExpanded && css.searchSlotExpanded)}>
+             <div

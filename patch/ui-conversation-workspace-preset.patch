@@ -1,0 +1,71 @@
+diff --git a/packages/client/ui-conversation/src/client/apply.ts b/packages/client/ui-conversation/src/client/apply.ts
+index fb8b1a587b..dda7d2eba2 100644
+--- a/packages/client/ui-conversation/src/client/apply.ts
++++ b/packages/client/ui-conversation/src/client/apply.ts
+@@ -117,6 +117,7 @@ interface WorkspaceNavigation {
+   openWorkspace(
+     workspaceId: Parameters<ConversationShellInjected['openWorkspace']>[0],
+     beforeOpen: (sessionId: SessionId) => void,
++    options?: Parameters<ConversationShellInjected['openWorkspace']>[2],
+   ): Promise<void>
+ }
+ 
+@@ -334,7 +335,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
+   })
+ 
+   const shellInjected: ConversationShellInjected = {
+-    openWorkspace: (workspaceId, adopt) => workspaceNavigation.openWorkspace(workspaceId, adopt),
++    openWorkspace: (workspaceId, adopt, options) => options === undefined
++      ? workspaceNavigation.openWorkspace(workspaceId, adopt)
++      : workspaceNavigation.openWorkspace(workspaceId, adopt, options),
+   }
+ 
+   const registerConversationRoot = () => slots.register({
+diff --git a/packages/client/ui-conversation/src/client/contract/slots.ts b/packages/client/ui-conversation/src/client/contract/slots.ts
+index ea9c71386e..e67bf24649 100644
+--- a/packages/client/ui-conversation/src/client/contract/slots.ts
++++ b/packages/client/ui-conversation/src/client/contract/slots.ts
+@@ -491,9 +491,14 @@ export type WorkspaceSessionAdopter = (sessionId: SessionId) => void
+ /**
+  * Handles a Workspace the Hero's picker chose: resolves that Workspace's blank Session, shows it in place of the
+  * Session shown before, and calls `adopt` with it in the same step. A pick the owner no longer wants resolves
+- * without calling `adopt`; a pick that failed rejects, and the owner reports the failure.
++ * without calling `adopt`; a pick that failed rejects, and the owner reports the failure. The optional preset
++ * keeps the current Session's agent role when the pick has to create or reuse another blank Session.
+  */
+-export type WorkspaceSelectedHandler = (workspaceId: WorkspaceId, adopt: WorkspaceSessionAdopter) => Promise<void>
++export type WorkspaceSelectedHandler = (
++  workspaceId: WorkspaceId,
++  adopt: WorkspaceSessionAdopter,
++  options?: { readonly agentPreset?: string },
++) => Promise<void>
+ 
+ /** Business callbacks injected into the main Conversation shell. */
+ export interface ConversationShellInjected {
+diff --git a/packages/client/ui-conversation/src/client/skeleton/ConversationMainPanel.tsx b/packages/client/ui-conversation/src/client/skeleton/ConversationMainPanel.tsx
+index ef0f2ad583..ce7d02c6cc 100644
+--- a/packages/client/ui-conversation/src/client/skeleton/ConversationMainPanel.tsx
++++ b/packages/client/ui-conversation/src/client/skeleton/ConversationMainPanel.tsx
+@@ -19,6 +19,11 @@ export function ConversationMainPanel(props: ConversationSlotProps) {
+     : conversationPhase(session, conversation)
+   const openState = session?.openState
+   const summaryBlank = useSessions(s => sessionId === undefined ? undefined : s.byId[sessionId]?.blank)
++  const agentPreset = useSessions(s => {
++    if (sessionId === undefined) return undefined
++    const value = s.byId[sessionId]?.projectionValues?.agentPreset
++    return typeof value === 'string' && value !== '' ? value : undefined
++  })
+ 
+   // While a session is still replaying (loading + blank) the hero/docked
+   // choice is unknowable — render the composer hidden instead of flashing
+@@ -41,7 +46,9 @@ export function ConversationMainPanel(props: ConversationSlotProps) {
+         variant: 'main',
+         phase,
+         hero,
+-        onWorkspaceSelected: openWorkspace,
++        onWorkspaceSelected: (workspaceId, adopt) => agentPreset === undefined
++          ? openWorkspace(workspaceId, adopt)
++          : openWorkspace(workspaceId, adopt, { agentPreset }),
+       }, {
+         slots: CONTENT_SLOTS,
+       })}
